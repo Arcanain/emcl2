@@ -15,7 +15,8 @@ def generate_launch_description():
     package_dir      = get_package_share_directory("emcl2")
     emcl_params_file = os.path.join(package_dir, "config", 'emcl2.param.yaml')
     #use_sim_time = LaunchConfiguration('use_sim_time', default='true')
-    map_file         = os.path.join(package_dir, "map", 'map.yaml')
+    #map_file         = os.path.join(package_dir, "map", 'map.yaml')
+    map_file = os.path.join(package_dir, "map", 'map_best.yaml')
     print('\nMAP',map_file)
 
     rviz = os.path.join(package_dir, "rviz" , "nav2_default_view.rviz")
@@ -52,7 +53,7 @@ def generate_launch_description():
             package    = 'tf2_ros',
             executable = 'static_transform_publisher',
             output     = 'screen',
-            arguments  = ['0.0', '0.0', '0.2', '0.0', '0.0', '0.0', 'base_link', 'laser'],
+            arguments = ['-0.14', '0.0', '0.4', '0.0', '0.0', '0.0', 'base_link', 'laser'],
         ),
 
         # rviz node
