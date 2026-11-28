@@ -15,7 +15,7 @@
     num_particles: 500
     alpha_threshold: 0.7
     expansion_radius_position: 0.1
-    expansion_radius_orientation: 0.2
+    expansion_radius_orientation: 0.05
     extraction_rate: 0.1
     range_threshold: 0.2
     sensor_reset: false
@@ -24,3 +24,5 @@
     odom_rot_dev_per_fw: 0.03
     odom_rot_dev_per_rot: 0.2
     laser_likelihood_max_dist: 0.1
+    update_min_d: 0.02    # 前回の観測での更新から、これ以上動いたら更新する [m]（0 と update_min_a 0 で今までと同じ）
+    update_min_a: 0.02    # 同じく、これ以上回ったら更新する [rad]

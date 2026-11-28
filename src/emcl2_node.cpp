@@ -77,6 +77,8 @@ void EMcl2Node::declareParameter()
 	this->declare_parameter("odom_rot_dev_per_rot", 0.2);
 
 	this->declare_parameter("laser_likelihood_max_dist", 0.1);
+	this->declare_parameter("update_min_d", 0.0);
+	this->declare_parameter("update_min_a", 0.0);
 }
 
 void EMcl2Node::initCommunication(void)
@@ -104,6 +106,11 @@ void EMcl2Node::initCommunication(void)
 	this->get_parameter("base_frame_id", base_frame_id_);
 
 	this->get_parameter("odom_freq", odom_freq_);
+
+	double update_min_d, update_min_a;
+	this->get_parameter("update_min_d", update_min_d);
+	this->get_parameter("update_min_a", update_min_a);
+	update_gate_ = std::make_unique<UpdateGate>(update_min_d, update_min_a);
 
 	this->get_parameter("transform_tolerance", transform_tolerance_);
 }
@@ -156,6 +163,7 @@ void EMcl2Node::initPF(void)
 	pf_.reset(new ExpResetMcl2(
 	  init_pose, num_particles, scan, om, map, alpha_th, ex_rad_pos, ex_rad_ori,
 	  extraction_rate, range_threshold, sensor_reset));
+	update_gate_->requestUpdate();
 
 	init_pf_ = true;
 }
@@ -233,9 +241,11 @@ void EMcl2Node::loop(void)
 	if (init_request_) {
 		pf_->initialize(init_x_, init_y_, init_t_);
 		init_request_ = false;
+		update_gate_->requestUpdate();
 	} else if (simple_reset_request_) {
 		pf_->simpleReset();
 		simple_reset_request_ = false;
+		update_gate_->requestUpdate();
 	}
 
 	if (init_pf_) {
@@ -245,15 +255,18 @@ void EMcl2Node::loop(void)
 			return;
 		}
 		pf_->motionUpdate(x, y, t);
-
-		double lx, ly, lt;
-		bool inv;
-		if (!getLidarPose(lx, ly, lt, inv)) {
-			RCLCPP_INFO(get_logger(), "can't get lidar pose info");
-			return;
+		// 前回の sensorUpdate から十分に動いていなければ、観測での更新をしない（止まっているときのリセットを防ぐ）
+		const bool do_sensor_update = update_gate_->needsUpdate(x, y, t);
+		if (do_sensor_update) {
+			double lx, ly, lt;
+			bool inv;
+			if (!getLidarPose(lx, ly, lt, inv)) {
+				RCLCPP_INFO(get_logger(), "can't get lidar pose info");
+				return;
+			}
+			pf_->sensorUpdate(lx, ly, lt, inv);
+			update_gate_->markUpdated(x, y, t);
 		}
-
-		pf_->sensorUpdate(lx, ly, lt, inv);
 
 		double x_var, y_var, t_var, xy_cov, yt_cov, tx_cov;
 		pf_->meanPose(x, y, t, x_var, y_var, t_var, xy_cov, yt_cov, tx_cov);
@@ -262,9 +275,11 @@ void EMcl2Node::loop(void)
 		publishPose(x, y, t, x_var, y_var, t_var, xy_cov, yt_cov, tx_cov);
 		publishParticles();
 
-		std_msgs::msg::Float32 alpha_msg;
-		alpha_msg.data = static_cast<float>(pf_->alpha_);
-		alpha_pub_->publish(alpha_msg);
+		if (do_sensor_update) {
+			std_msgs::msg::Float32 alpha_msg;
+			alpha_msg.data = static_cast<float>(pf_->alpha_);
+			alpha_pub_->publish(alpha_msg);
+		}
 	} else {
 		if (!scan_receive_) {
 			RCLCPP_WARN(

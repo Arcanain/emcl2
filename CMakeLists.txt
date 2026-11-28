@@ -26,6 +26,7 @@ ament_auto_add_executable(emcl2_node
   src/Scan.cpp
   src/LikelihoodFieldMap.cpp
   src/emcl2_node.cpp
+  src/UpdateGate.cpp
 )
 
 # テスト環境の設定
@@ -34,6 +35,22 @@ if(BUILD_TESTING)
   set(ament_cmake_copyright_FOUND TRUE)
   set(ament_cmake_cpplint_FOUND TRUE)
   ament_lint_auto_find_test_dependencies()
+  
+  # UpdateGate の単体テスト（CSV：test/test_data/<関数名>.csv）
+  find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_update_gate
+    test/test_update_gate.cpp
+    src/UpdateGate.cpp
+  )
+  if(TARGET test_update_gate)
+    target_include_directories(test_update_gate PUBLIC
+      ${CMAKE_CURRENT_SOURCE_DIR}/include
+      ${CMAKE_CURRENT_SOURCE_DIR}/test
+    )
+    set_tests_properties(test_update_gate PROPERTIES
+      WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/test/test_data"
+    )
+  endif()
 endif()
 
 # スクリプトファイルのインストール
