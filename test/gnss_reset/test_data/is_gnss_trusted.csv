@@ -1,0 +1,7 @@
+case,kind,carr_soln,h_acc,expected
+fixed_good,basic,2,0.02,1
+fixed_at_limit,boundary,2,0.05,1
+fixed_over_limit,boundary,2,0.0501,0
+float_good,equivalence,1,0.02,0
+no_carrier,equivalence,0,0.02,0
+fixed_zero_hacc,boundary,2,0.0,1

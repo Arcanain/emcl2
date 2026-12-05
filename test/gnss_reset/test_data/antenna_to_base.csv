@@ -1,0 +1,5 @@
+case,kind,ax,ay,yaw,lever_x,lever_y,expected_x,expected_y
+no_lever,basic,5.0,5.0,1.0,0.0,0.0,5.0,5.0
+forward_lever_yaw0,basic,5.0,5.0,0.0,0.3,0.0,4.7,5.0
+forward_lever_yaw90,equivalence,5.0,5.0,1.5707963267948966,0.3,0.0,5.0,4.7
+side_lever_yaw180,boundary,5.0,5.0,3.141592653589793,0.0,0.2,5.0,5.2

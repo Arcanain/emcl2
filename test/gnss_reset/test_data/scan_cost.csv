@@ -1,0 +1,4 @@
+case,kind,x,y,yaw,expected,tol
+on_walls,basic,0.0,0.0,0.0,0.0,0.03
+shift_0p2,equivalence,0.2,0.0,0.0,0.1,0.03
+outside_map,boundary,100.0,100.0,0.0,0.5,1e-6

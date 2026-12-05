@@ -13,6 +13,7 @@ endif()
 
 # 必要なパッケージを自動で探す
 find_package(ament_cmake_auto REQUIRED)
+find_package(ament_cmake_python REQUIRED)
 
 ament_auto_find_build_dependencies()
 
@@ -51,12 +52,26 @@ if(BUILD_TESTING)
       WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/test/test_data"
     )
   endif()
+
+  # GNSS リセットノードの単体テスト（pytest＋CSV：test/gnss_reset/test_data/<関数名>.csv）
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_pytest_test(test_gnss_reset test/gnss_reset
+    WORKING_DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}
+    ENV TEST_RESULTS_DIR=${CMAKE_CURRENT_BINARY_DIR}/test_results/gnss_reset
+  )
 endif()
 
 # スクリプトファイルのインストール
 install(PROGRAMS
   test/test.bash
   test/test_gui.bash
+  DESTINATION lib/${PROJECT_NAME}
+)
+
+# GNSS リセットノード（Python）：RTK fixed のときに、ずれた自己位置をスキャンで確かめてから /initialpose で直す
+ament_python_install_package(emcl2_gnss_reset)
+install(PROGRAMS
+  scripts/gnss_reset_node
   DESTINATION lib/${PROJECT_NAME}
 )
 

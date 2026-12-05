@@ -1,0 +1,6 @@
+case,kind,e,n,theta,tx,ty,expected_x,expected_y
+identity,basic,3.0,4.0,0.0,0.0,0.0,3.0,4.0
+translate,basic,3.0,4.0,0.0,1.0,2.0,2.0,2.0
+rot90,equivalence,0.0,1.0,1.5707963267948966,0.0,0.0,1.0,0.0
+rot_minus90,equivalence,1.0,0.0,-1.5707963267948966,0.0,0.0,0.0,1.0
+rot180_translate,boundary,1.0,1.0,3.141592653589793,1.0,1.0,0.0,0.0

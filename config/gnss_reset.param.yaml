@@ -1,0 +1,68 @@
+# GNSS リセットノード（emcl2_gnss_reset）のパラメータ。
+# RTK fixed のときに、emcl2 の推定が RTK から離れつづけたら、スキャンで補正した姿勢で /initialpose を出す。
+gnss_reset:
+  ros__parameters:
+    enable: true
+    global_frame_id: "map"
+    base_frame_id: "base_link"
+    occupied_thresh: 65          # この値以上の地図のセルを壁とみなす（map_server の occupied_thresh 0.65 と同じ）
+    initialpose_cov_xy: 0.25     # /initialpose の共分散（emcl2 は使わない。rviz の 2D Pose Estimate と同じ値）
+    initialpose_cov_yaw: 0.0685
+    log_csv: ""                  # 指定すると、補正の試み 1 回ごとに CSV に書く（評価用）
+
+    # 判断（gnss_reset_component.GnssResetParams）
+    reset_dist: 2.0
+    reset_hold_sec: 3.0
+    max_jump: 10.0
+    max_jump_hold_sec: 3.0
+    untrusted_gap_sec: 2.0
+    agree_dist: 3.0
+    hacc_max: 0.05
+    min_speed: 0.3
+    track_min_dist: 2.0
+    track_window_sec: 10.0
+    track_max_turn_deg: 3.0
+    stop_speed: 0.02
+    stop_turn_rate_deg: 0.6
+    consistency_sec: 2.0
+    consistency_tol: 0.3
+    cooldown_sec: 10.0
+    retry_sec: 10.0
+    mcl_timeout_sec: 1.0
+    odom_timeout_sec: 1.0
+    refine_xy: 4.0
+    refine_yaw_deg: 15.0
+    refine_step_yaw_deg: 1.0
+    search_wide_xy: 3.0
+    search_wide_yaw_deg: 60.0
+    search_wide_step_yaw_deg: 2.0
+    improve_margin: 0.02
+    min_correction_xy: 0.5
+    min_correction_yaw_deg: 3.0
+    fallback_min_dist: 8.0
+    lost_ambiguity_ratio: 0.90
+    fallback_cost_tol: 0.02
+
+    # スキャンでの補正（scan_match_component.RefineParams）
+    scan_match:
+      clip: 0.5
+      max_points: 300
+      coarse_step_xy: 0.2
+      fine_step_xy: 0.05
+      fine_step_yaw_deg: 0.25
+      max_cost: 0.35
+      ambiguity_dist: 1.0
+      ambiguity_yaw_deg: 30.0
+      ambiguity_ratio: 0.80
+      edge_margin_xy: 0.1
+      inlier_dist: 0.1
+
+    # 地図（map_best）と GNSS の対応。~/maps/tune/best/georef.yaml（map_georef.py、10/03 午前の bag、RMS 1.11 m）
+    georef:
+      theta: 5.9248692117451505
+      tx: -1.2562125982061347
+      ty: 2.1045505535999753
+      lever_x: 0.6464793980791821
+      lever_y: 0.2352543022930953
+      lat0: 36.0838572
+      lon0: 140.07592259999998

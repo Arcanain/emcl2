@@ -1,0 +1,6 @@
+case,kind,lat,lon,lat0,lon0,expected_e,expected_n,tol
+origin,basic,36.08,140.07,36.08,140.07,0.0,0.0,1e-9
+north_1e-5deg,basic,36.08001,140.07,36.08,140.07,0.0,1.1131949,1e-4
+east_1e-5deg,basic,36.08,140.07001,36.08,140.07,0.8996791,0.0,1e-4
+south_west,equivalence,36.07999,140.06999,36.08,140.07,-0.8996791,-1.1131949,1e-4
+equator_east,boundary,0.0,0.00001,0.0,0.0,1.1131949,0.0,1e-4

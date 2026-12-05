@@ -1,0 +1,7 @@
+case,kind,a,expected
+zero,basic,0.0,0.0
+small_pos,basic,1.0,1.0
+just_over_pi,boundary,3.2415926535897931,-3.0415926535897931
+minus_pi_minus,boundary,-3.2415926535897931,3.0415926535897931
+two_pi,boundary,6.2831853071795862,0.0
+big_negative,equivalence,-7.0,-0.7168146928204138
